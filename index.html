@@ -1,0 +1,411 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>PressCalc Pro — Commercial Printing Cost Calculator</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;600&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <!-- Header -->
+  <header class="app-header no-print">
+    <div class="container header-inner">
+      <div class="brand">
+        <div class="brand-icon" aria-hidden="true">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <polyline points="6 9 6 2 18 2 18 9"></polyline>
+            <path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"></path>
+            <rect x="6" y="14" width="12" height="8"></rect>
+          </svg>
+        </div>
+        <div>
+          <h1>PressCalc Pro</h1>
+          <p class="subtitle">Commercial Offset &amp; Digital Print Estimator</p>
+        </div>
+      </div>
+
+      <div class="header-actions">
+        <div class="control-inline">
+          <label for="currencySelect">Currency</label>
+          <select id="currencySelect">
+            <option value="INR" selected>₹ INR</option>
+            <option value="USD">$ USD</option>
+            <option value="EUR">€ EUR</option>
+            <option value="GBP">£ GBP</option>
+          </select>
+        </div>
+        <button type="button" id="resetBtn" class="btn btn-secondary">Reset Defaults</button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Print-only Quote Header -->
+  <div class="print-only print-header">
+    <div>
+      <h2>PRINTING COST ESTIMATE</h2>
+      <p id="printJobMeta">Prepared via PressCalc Pro</p>
+    </div>
+    <div class="print-date" id="printDate"></div>
+  </div>
+
+  <!-- Main Workspace -->
+  <main class="container main-grid">
+    <!-- Left Column: Inputs -->
+    <div class="inputs-column">
+      <!-- 1. Job & Dimensions -->
+      <section class="card">
+        <div class="card-header">
+          <span class="step-badge">1</span>
+          <h2>Job &amp; Imposition Specs</h2>
+        </div>
+
+        <div class="form-grid two-col">
+          <div class="form-group">
+            <label for="jobTitle">Job / Client Reference</label>
+            <input type="text" id="jobTitle" placeholder="e.g., A4 Product Brochure — 5,000 pcs" />
+          </div>
+
+          <div class="form-group">
+            <label for="quantity">Order Quantity (Pieces)</label>
+            <input type="number" id="quantity" min="1" step="1" value="2000" />
+            <div class="quick-pills no-print">
+              <button type="button" class="pill" data-qty="500">500</button>
+              <button type="button" class="pill" data-qty="1000">1,000</button>
+              <button type="button" class="pill" data-qty="2000">2,000</button>
+              <button type="button" class="pill" data-qty="5000">5,000</button>
+              <button type="button" class="pill" data-qty="10000">10,000</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="form-grid three-col mt-16">
+          <div class="form-group">
+            <label for="sizePreset">Finished Size Preset</label>
+            <select id="sizePreset">
+              <option value="A4" selected>A4 (210 × 297 mm)</option>
+              <option value="A5">A5 (148 × 210 mm)</option>
+              <option value="A3">A3 (297 × 420 mm)</option>
+              <option value="DL">DL Flyer (99 × 210 mm)</option>
+              <option value="CARD">Business Card (89 × 51 mm)</option>
+              <option value="CUSTOM">Custom Dimensions</option>
+            </select>
+          </div>
+
+          <div class="form-group">
+            <label for="unitSelect">Unit</label>
+            <select id="unitSelect">
+              <option value="mm" selected>Millimeters (mm)</option>
+              <option value="in">Inches (in)</option>
+            </select>
+          </div>
+
+          <div class="form-group">
+            <label for="parentSheet">Parent Press Sheet</label>
+            <select id="parentSheet">
+              <option value="SRA3">SRA3 (320 × 450 mm)</option>
+              <option value="20x30" selected>20 × 30 in (508 × 762 mm)</option>
+              <option value="23x36">23 × 36 in (584 × 914 mm)</option>
+              <option value="25x36">25 × 36 in (635 × 914 mm)</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="form-grid three-col mt-12">
+          <div class="form-group">
+            <label for="trimWidth">Finished Width (<span class="unit-label">mm</span>)</label>
+            <input type="number" id="trimWidth" step="0.1" min="1" value="210" />
+          </div>
+
+          <div class="form-group">
+            <label for="trimHeight">Finished Height (<span class="unit-label">mm</span>)</label>
+            <input type="number" id="trimHeight" step="0.1" min="1" value="297" />
+          </div>
+
+          <div class="form-group">
+            <label for="bleedMargin">Bleed / Gripper Margin (<span class="unit-label">mm</span>)</label>
+            <input type="number" id="bleedMargin" step="0.5" min="0" value="3" />
+          </div>
+        </div>
+
+        <div class="imposition-banner">
+          <div>
+            <span class="meta-label">Calculated Imposition:</span>
+            <strong id="upsDisplay">4 Ups</strong>
+            <span class="meta-muted" id="upsOrientation">(2 × 2 per parent sheet)</span>
+          </div>
+          <div>
+            <span class="meta-label">Net Sheets:</span>
+            <strong id="netSheetsDisplay">500</strong>
+          </div>
+        </div>
+      </section>
+
+      <!-- 2. Paper Stock -->
+      <section class="card">
+        <div class="card-header">
+          <span class="step-badge">2</span>
+          <h2>Paper Stock &amp; Wastage</h2>
+        </div>
+
+        <div class="form-grid three-col">
+          <div class="form-group">
+            <label for="paperStock">Paper Grade &amp; GSM</label>
+            <select id="paperStock">
+              <option value="90">90 GSM Maplitho / Uncoated</option>
+              <option value="130" selected>130 GSM Gloss / Matte Art</option>
+              <option value="170">170 GSM Gloss / Matte Art</option>
+              <option value="250">250 GSM Art Card</option>
+              <option value="300">300 GSM Art Board</option>
+              <option value="350">350 GSM Ivory / SBS Board</option>
+            </select>
+          </div>
+
+          <div class="form-group">
+            <label for="sheetRate">Rate per Parent Sheet (<span class="curr-symbol">₹</span>)</label>
+            <input type="number" id="sheetRate" step="0.05" min="0" value="8.50" />
+          </div>
+
+          <div class="form-group">
+            <label for="spoilagePct">Make-Ready Spoilage (%)</label>
+            <input type="number" id="spoilagePct" step="0.5" min="0" max="50" value="5" />
+          </div>
+        </div>
+
+        <p class="helper-text">
+          Total parent sheets required including wastage: <strong id="grossSheetsDisplay">525 sheets</strong>
+        </p>
+      </section>
+
+      <!-- 3. Press & Printing Configuration -->
+      <section class="card">
+        <div class="card-header">
+          <span class="step-badge">3</span>
+          <h2>Press Type &amp; Ink Configuration</h2>
+        </div>
+
+        <div class="form-grid three-col">
+          <div class="form-group">
+            <label for="pressType">Press Technology</label>
+            <select id="pressType">
+              <option value="offset" selected>Offset Lithography</option>
+              <option value="digital">Digital Production Press</option>
+            </select>
+          </div>
+
+          <div class="form-group">
+            <label for="colorMode">Color Channels</label>
+            <select id="colorMode">
+              <option value="1">1-Color (Black / Single Spot)</option>
+              <option value="2">2-Color (Black + 1 Spot)</option>
+              <option value="4" selected>4-Color Full CMYK</option>
+            </select>
+          </div>
+
+          <div class="form-group">
+            <label for="printSides">Print Sides</label>
+            <select id="printSides">
+              <option value="1">Single-Sided (4+0 / 1+0)</option>
+              <option value="2" selected>Double-Sided (4+4 / 1+1)</option>
+            </select>
+          </div>
+        </div>
+
+        <!-- Offset Controls -->
+        <div id="offsetFields" class="form-grid two-col mt-12">
+          <div class="form-group">
+            <label for="plateRate">CTP Plate Rate per Plate (<span class="curr-symbol">₹</span>)</label>
+            <input type="number" id="plateRate" step="1" min="0" value="350" />
+            <span class="field-note" id="plateCountNote">8 plates required (4 front + 4 back)</span>
+          </div>
+
+          <div class="form-group">
+            <label for="impressionRate">Run Rate per 1,000 Impressions (<span class="curr-symbol">₹</span>)</label>
+            <input type="number" id="impressionRate" step="1" min="0" value="450" />
+            <span class="field-note" id="impressionCountNote">1,050 total impressions</span>
+          </div>
+        </div>
+
+        <!-- Digital Controls -->
+        <div id="digitalFields" class="form-grid two-col mt-12 hidden">
+          <div class="form-group">
+            <label for="digitalSetup">File RIP &amp; Setup Fee (<span class="curr-symbol">₹</span>)</label>
+            <input type="number" id="digitalSetup" step="1" min="0" value="150" />
+          </div>
+
+          <div class="form-group">
+            <label for="clickRate">Per-Side Click Rate (<span class="curr-symbol">₹</span>)</label>
+            <input type="number" id="clickRate" step="0.1" min="0" value="6.50" />
+          </div>
+        </div>
+      </section>
+
+      <!-- 4. Post-Press Finishing & Binding -->
+      <section class="card">
+        <div class="card-header">
+          <span class="step-badge">4</span>
+          <h2>Post-Press Finishing &amp; Binding</h2>
+        </div>
+
+        <div class="finishing-list">
+          <div class="finishing-row">
+            <label class="checkbox-label">
+              <input type="checkbox" id="chkLamination" checked />
+              <span>Matte / Gloss Lamination (per parent sheet)</span>
+            </label>
+            <div class="rate-input">
+              <span class="curr-symbol">₹</span>
+              <input type="number" id="rateLamination" step="0.1" min="0" value="2.20" />
+            </div>
+          </div>
+
+          <div class="finishing-row">
+            <label class="checkbox-label">
+              <input type="checkbox" id="chkSpotUV" />
+              <span>Spot UV / Aqueous Coating (flat batch + per sheet)</span>
+            </label>
+            <div class="rate-input">
+              <span class="curr-symbol">₹</span>
+              <input type="number" id="rateSpotUV" step="10" min="0" value="1200" />
+            </div>
+          </div>
+
+          <div class="finishing-row">
+            <label class="checkbox-label">
+              <input type="checkbox" id="chkCutting" checked />
+              <span>Guillotine Trimming &amp; Packaging (batch flat fee)</span>
+            </label>
+            <div class="rate-input">
+              <span class="curr-symbol">₹</span>
+              <input type="number" id="rateCutting" step="10" min="0" value="300" />
+            </div>
+          </div>
+
+          <div class="finishing-row">
+            <label class="checkbox-label">
+              <input type="checkbox" id="chkFolding" />
+              <span>Machine Folding / Creasing (per piece)</span>
+            </label>
+            <div class="rate-input">
+              <span class="curr-symbol">₹</span>
+              <input type="number" id="rateFolding" step="0.05" min="0" value="0.35" />
+            </div>
+          </div>
+
+          <div class="finishing-row">
+            <div class="binding-select-wrap">
+              <label for="bindingType">Binding Method</label>
+              <select id="bindingType">
+                <option value="none" selected>No Binding (Flat Sheets / Flyers)</option>
+                <option value="saddle">Saddle Stitch (Stapled Booklet)</option>
+                <option value="perfect">Perfect Binding (PUR / EVA Glue)</option>
+                <option value="spiral">Spiral / Wiro Binding</option>
+              </select>
+            </div>
+            <div class="rate-input">
+              <span class="curr-symbol">₹</span>
+              <input type="number" id="rateBinding" step="0.5" min="0" value="0" placeholder="Per pc" />
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 5. Overheads, Margin & Tax -->
+      <section class="card">
+        <div class="card-header">
+          <span class="step-badge">5</span>
+          <h2>Shop Overhead, Margin &amp; Tax</h2>
+        </div>
+
+        <div class="form-grid three-col">
+          <div class="form-group">
+            <label for="overheadPct">Shop Overhead (%)</label>
+            <input type="number" id="overheadPct" step="0.5" min="0" value="10" />
+          </div>
+
+          <div class="form-group">
+            <label for="profitPct">Profit Margin (%)</label>
+            <input type="number" id="profitPct" step="0.5" min="0" value="20" />
+          </div>
+
+          <div class="form-group">
+            <label for="taxPct">GST / Sales Tax (%)</label>
+            <div class="tax-input-group">
+              <input type="checkbox" id="enableTax" checked title="Include Tax" />
+              <input type="number" id="taxPct" step="0.5" min="0" value="18" />
+            </div>
+          </div>
+        </div>
+      </section>
+    </div>
+
+    <!-- Right Column: Sticky Cost Summary -->
+    <aside class="summary-column">
+      <div class="summary-card">
+        <div class="summary-top">
+          <span class="eyebrow">Estimated Client Quote</span>
+          <div class="grand-total" id="grandTotalDisplay">₹0.00</div>
+          <div class="unit-price-line">
+            Unit Cost: <strong id="unitCostDisplay">₹0.00</strong> / piece
+          </div>
+        </div>
+
+        <!-- Visual Cost Breakdown Bar -->
+        <div class="breakdown-bar" aria-label="Cost distribution bar">
+          <div id="barPaper" class="bar-seg bar-paper" style="width: 25%"></div>
+          <div id="barPress" class="bar-seg bar-press" style="width: 35%"></div>
+          <div id="barFinish" class="bar-seg bar-finish" style="width: 20%"></div>
+          <div id="barMarkup" class="bar-seg bar-markup" style="width: 20%"></div>
+        </div>
+
+        <div class="legend">
+          <span><i class="dot dot-paper"></i>Paper</span>
+          <span><i class="dot dot-press"></i>Press</span>
+          <span><i class="dot dot-finish"></i>Finishing</span>
+          <span><i class="dot dot-markup"></i>Margin &amp; Tax</span>
+        </div>
+
+        <!-- Line Items -->
+        <div class="line-items">
+          <div class="line-item">
+            <span>Paper Stock (<span id="sumSheetCount">525</span> sheets)</span>
+            <strong id="sumPaper">₹0.00</strong>
+          </div>
+          <div class="line-item">
+            <span id="sumPressLabel">Plates &amp; Press Run</span>
+            <strong id="sumPress">₹0.00</strong>
+          </div>
+          <div class="line-item">
+            <span>Post-Press &amp; Binding</span>
+            <strong id="sumFinish">₹0.00</strong>
+          </div>
+          <div class="line-divider"></div>
+          <div class="line-item muted">
+            <span>Direct Production Cost</span>
+            <span id="sumDirect">₹0.00</span>
+          </div>
+          <div class="line-item muted">
+            <span>Overhead &amp; Profit</span>
+            <span id="sumMarkup">₹0.00</span>
+          </div>
+          <div class="line-item muted" id="taxRow">
+            <span>Tax (<span id="sumTaxPct">18</span>%)</span>
+            <span id="sumTax">₹0.00</span>
+          </div>
+        </div>
+
+        <!-- Action Buttons -->
+        <div class="summary-actions no-print">
+          <button type="button" id="copyQuoteBtn" class="btn btn-primary">Copy Quote Summary</button>
+          <button type="button" id="printQuoteBtn" class="btn btn-outline">Print / Save PDF</button>
+        </div>
+        <p id="copyFeedback" class="copy-feedback no-print" role="status" aria-live="polite"></p>
+      </div>
+    </aside>
+  </main>
+
+  <script src="script.js"></script>
+</body>
+</html>
